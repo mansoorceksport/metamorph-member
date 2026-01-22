@@ -2,6 +2,7 @@
 interface PersonalBest {
     id: string
     exercise_id: string
+    exercise_name: string
     weight: number
     reps: number
     achieved_at: string
@@ -37,7 +38,7 @@ const formatDate = (dateStr: string) => {
                 class="flex items-center justify-between p-3 bg-slate-50 rounded-lg"
             >
                 <div>
-                    <p class="text-sm font-medium text-slate-800">Exercise #{{ pb.exercise_id.slice(-4) }}</p>
+                    <p class="text-sm font-medium text-slate-800">{{ pb.exercise_name || 'Exercise' }}</p>
                     <p class="text-xs text-slate-500">{{ formatDate(pb.achieved_at) }}</p>
                 </div>
                 <div class="text-right">

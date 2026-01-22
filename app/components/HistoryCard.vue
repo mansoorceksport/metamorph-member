@@ -5,6 +5,7 @@ interface WorkoutHistoryItem {
     session_goal: string
     total_volume: number
     total_sets: number
+    exercise_count: number
     has_new_pb: boolean
 }
 
@@ -32,7 +33,8 @@ function formatVolume(volume: number) {
 </script>
 
 <template>
-    <UCard class="hover:ring-2 hover:ring-teal-200 transition-all">
+    <NuxtLink :to="`/workouts/${workout.id}`" class="block">
+        <UCard class="hover:ring-2 hover:ring-teal-200 transition-all cursor-pointer">
         <div class="flex justify-between items-start">
             <div class="flex-1">
                 <!-- Date & Session Goal -->
@@ -65,6 +67,12 @@ function formatVolume(volume: number) {
                     </div>
                     <div class="flex items-center gap-1.5">
                         <div class="w-6 h-6 rounded-md bg-slate-100 flex items-center justify-center">
+                            <UIcon name="i-heroicons-list-bullet" class="w-3.5 h-3.5 text-slate-500" />
+                        </div>
+                        <span class="text-slate-600">{{ workout.exercise_count || 0 }} exercises</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <div class="w-6 h-6 rounded-md bg-slate-100 flex items-center justify-center">
                             <UIcon name="i-heroicons-arrow-path" class="w-3.5 h-3.5 text-slate-500" />
                         </div>
                         <span class="text-slate-600">{{ workout.total_sets }} sets</span>
@@ -76,4 +84,5 @@ function formatVolume(volume: number) {
             <UIcon name="i-heroicons-chevron-right" class="w-5 h-5 text-slate-300" />
         </div>
     </UCard>
+    </NuxtLink>
 </template>

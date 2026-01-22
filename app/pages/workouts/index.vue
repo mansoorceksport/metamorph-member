@@ -11,25 +11,39 @@ const tabs = [
 
 // Data state
 const loading = ref(true)
+const loadingMore = ref(false)
 const pbs = ref<any[]>([])
 const workoutHistory = ref<any[]>([])
 const upcomingSchedules = ref<any[]>([])
 const error = ref<string | null>(null)
 
-// Load all data
+// Pagination state for history
+const historyTotal = ref(0)
+const historyHasMore = ref(false)
+const historyNextCursor = ref('')
+
+// Initial load
 async function loadData() {
     loading.value = true
     error.value = null
+    workoutHistory.value = []
+    historyNextCursor.value = ''
 
     try {
         const [pbsData, historyData, schedulesData] = await Promise.all([
             fetchPBs(),
-            apiFetch<any>('/v1/me/workouts/history?limit=20'),
+            apiFetch<any>('/v1/me/workouts/history?limit=10'),
             fetchSchedules()
         ])
 
         pbs.value = pbsData || []
-        workoutHistory.value = historyData?.data?.workouts || []
+        
+        // Parse history response
+        const data = historyData?.data || {}
+        workoutHistory.value = data.workouts || []
+        historyTotal.value = data.total || 0
+        historyHasMore.value = data.has_more || false
+        historyNextCursor.value = data.next_cursor || ''
         
         // Filter upcoming to only scheduled/in-progress
         const schedules = schedulesData?.schedules || []
@@ -41,6 +55,26 @@ async function loadData() {
         console.error('[Workouts] Load error:', err)
     } finally {
         loading.value = false
+    }
+}
+
+// Load more history items
+async function loadMoreHistory() {
+    if (!historyHasMore.value || loadingMore.value) return
+
+    loadingMore.value = true
+    try {
+        const response = await apiFetch<any>(`/v1/me/workouts/history?limit=10&cursor=${encodeURIComponent(historyNextCursor.value)}`)
+        const data = response?.data || {}
+        
+        const newWorkouts = data.workouts || []
+        workoutHistory.value = [...workoutHistory.value, ...newWorkouts]
+        historyHasMore.value = data.has_more || false
+        historyNextCursor.value = data.next_cursor || ''
+    } catch (err: any) {
+        console.error('[Workouts] Load more error:', err)
+    } finally {
+        loadingMore.value = false
     }
 }
 
@@ -120,7 +154,7 @@ onMounted(() => {
                         v-if="tab.value === 'history'" 
                         class="ml-1 px-1.5 py-0.5 text-xs bg-slate-200 rounded-full"
                     >
-                        {{ workoutHistory.length }}
+                        {{ historyTotal }}
                     </span>
                     <span 
                         v-if="tab.value === 'upcoming'" 
@@ -138,6 +172,29 @@ onMounted(() => {
                     :key="workout.id"
                     :workout="workout"
                 />
+
+                <!-- Load More Button -->
+                <div v-if="historyHasMore" class="pt-2">
+                    <UButton 
+                        block 
+                        color="neutral" 
+                        variant="soft"
+                        :loading="loadingMore"
+                        @click="loadMoreHistory"
+                    >
+                        <template v-if="!loadingMore">
+                            Load More ({{ workoutHistory.length }} of {{ historyTotal }})
+                        </template>
+                        <template v-else>
+                            Loading...
+                        </template>
+                    </UButton>
+                </div>
+
+                <!-- All Loaded Message -->
+                <p v-else-if="workoutHistory.length > 0" class="text-center text-sm text-slate-400 py-2">
+                    All {{ historyTotal }} workouts loaded
+                </p>
 
                 <!-- Empty History State -->
                 <div v-if="workoutHistory.length === 0" class="text-center py-12">
