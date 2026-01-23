@@ -1,5 +1,5 @@
-# Build Stage - Use Node 24 to match local dev environment
-FROM node:24-slim AS builder
+# Build Stage - Use Node 22 for stability
+FROM node:22-slim AS builder
 
 WORKDIR /app
 
@@ -29,7 +29,7 @@ ENV NUXT_ESLINT_ENABLED=false
 RUN pnpm build
 
 # Runtime Stage
-FROM node:24-slim
+FROM node:22-slim
 
 WORKDIR /app
 
