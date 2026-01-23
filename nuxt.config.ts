@@ -29,8 +29,6 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
-    // Pre-render login page
-    '/login': { prerender: true },
     // Proxy API requests to backend - Nitro forwards cookies automatically
     '/api/v1/**': { proxy: `${process.env.NUXT_PUBLIC_API_BASE || 'http://localhost:8080'}/v1/**` }
   },
