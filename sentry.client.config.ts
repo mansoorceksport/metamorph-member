@@ -4,15 +4,12 @@
  */
 import * as Sentry from '@sentry/nuxt'
 
-// Note: useRuntimeConfig is auto-imported by Nuxt in Sentry config files
-const config = useRuntimeConfig()
-
 Sentry.init({
     // DSN from environment variable
-    dsn: config.public.sentryDsn as string,
+    dsn: useRuntimeConfig().public.sentryDsn,
 
     // Release version for tracking deploys
-    release: `metamorph-member@${config.public.appVersion || '1.0.0'}`,
+    release: `metamorph-member@${useRuntimeConfig().public.appVersion || '1.0.0'}`,
 
     // Performance Monitoring
     tracesSampleRate: 1.0, // Capture 100% of transactions (reduce in production)

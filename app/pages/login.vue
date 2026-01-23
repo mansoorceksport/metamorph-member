@@ -6,6 +6,10 @@ definePageMeta({
 const { signInWithGoogle, loading, error, isAuthenticated } = useAuth()
 const toast = useToast()
 const router = useRouter()
+const route = useRoute()
+
+// Check if user was redirected due to session expiry
+const sessionExpired = computed(() => route.query.reason === 'session_expired')
 
 // Redirect if already authenticated
 watchEffect(() => {
@@ -86,6 +90,17 @@ const handleGoogleSignIn = async () => {
               Your Transformation Journey
             </p>
           </div>
+
+          <!-- Session Expired Alert -->
+          <UAlert
+            v-if="sessionExpired"
+            color="warning"
+            variant="soft"
+            title="Session Expired"
+            description="Your session has expired. Please sign in again."
+            icon="i-heroicons-clock"
+            class="text-sm"
+          />
 
           <!-- Error Display -->
           <UAlert

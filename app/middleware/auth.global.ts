@@ -22,7 +22,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
         // Try to refresh token (user might have valid refresh cookie)
         const refreshed = await ensureValidToken()
         if (!refreshed) {
-            return navigateTo('/login')
+            return navigateTo('/login?reason=session_expired')
         }
         // Token refreshed, allow navigation
         return
@@ -31,6 +31,10 @@ export default defineNuxtRouteMiddleware(async (to) => {
     // Proactively refresh if token is about to expire
     if (isTokenExpiringSoon()) {
         console.log('[Auth Middleware] Token expiring soon, refreshing...')
-        await ensureValidToken()
+        const refreshed = await ensureValidToken()
+        if (!refreshed) {
+            return navigateTo('/login?reason=session_expired')
+        }
     }
 })
+

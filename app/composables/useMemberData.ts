@@ -16,6 +16,7 @@ export const useMemberData = () => {
         latest_scan: any | null
         top_pbs: any[]
         contracts: any[]
+        first_login_at?: string | null  // Activity tracking - for trial calculation
     } | null>(null)
 
     // Volume history for XP chart
@@ -29,10 +30,19 @@ export const useMemberData = () => {
     // Personal bests
     const pbs = ref<any[]>([])
 
-    // Trial status
+    // Trial status - calculated from first_login_at (14 days trial)
     const trialDaysRemaining = computed(() => {
+        // Use first_login_at if available (new users)
+        if (dashboard.value?.first_login_at) {
+            const firstLogin = new Date(dashboard.value.first_login_at)
+            const trialEnd = new Date(firstLogin.getTime() + 14 * 24 * 60 * 60 * 1000)
+            const now = new Date()
+            const remaining = Math.ceil((trialEnd.getTime() - now.getTime()) / (24 * 60 * 60 * 1000))
+            return remaining > 0 && remaining <= 14 ? remaining : null
+        }
+
+        // Fallback for legacy users: use earliest contract creation date
         if (!dashboard.value?.contracts?.length) return null
-        // Find earliest contract creation date
         const contracts = dashboard.value.contracts
         const earliest = contracts
             .map((c: any) => new Date(c.created_at))
