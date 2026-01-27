@@ -52,8 +52,9 @@ const nextSessionFormatted = computed(() => {
                     </span>
                 </div>
                 <UProgress 
-                    :value="progressPercent"
-                    :color="showRenewalPulse ? 'amber' : 'primary'"
+                    v-model="progressPercent"
+                    :max="100"
+                    :color="showRenewalPulse ? 'warning' : 'primary'"
                     size="lg"
                 />
             </div>
